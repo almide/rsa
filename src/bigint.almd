@@ -196,19 +196,13 @@ fn modpow(base: Bytes, exp: Bytes, modulus: Bytes) -> Bytes = {
 fn from_int(n: Int) -> Bytes = {
   if n == 0 then bytes.from_list([0x00])
   else {
-    var buf = bytes.new()
+    var lsb: List[Int] = []
     var v = n
     while v > 0 {
-      bytes.push(buf, int.band(v, 0xFF))
+      list.push(lsb, int.band(v, 0xFF))
       v = int.bshr(v, 8)
     }
-    // Reverse (push appends LSB first, we need big-endian)
-    let len = bytes.len(buf)
-    var result = bytes.zeros(len)
-    for i in 0..<len {
-      result = bytes.set(result, i, (bytes.get(buf, len - 1 - i) ?? 0))
-    }
-    result
+    bytes.from_list(list.reverse(lsb))
   }
 }
 
